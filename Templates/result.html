@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediction Result - Air Pollution Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-player/1.4.3/lottie-player.js"></script>
+    <style>
+        body { margin: 0; overflow-x: hidden; }
+        #scene-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #000;
+        }
+        .result-card {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="text-white font-sans">
+
+    <!-- Navbar -->
+    <nav class="navbar" style="position: relative; z-index: 10;">
+        <a href="{{ url_for('home') }}" class="logo" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: white; font-size: 1.5rem; font-weight: bold;">
+            <lottie-player src="https://assets2.lottiefiles.com/packages/lf20_u4yrau.json" background="transparent" speed="1" style="width: 40px; height: 40px;" loop autoplay></lottie-player>
+            Air Pollution Prediction
+        </a>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('predict') }}">Predict AQI</a></li>
+            <li><a href="{{ url_for('visualizations') }}">Visualizations</a></li>
+            <li><a href="{{ url_for('health') }}">Health Impact</a></li>
+            <li><a href="{{ url_for('about') }}">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- Dynamic Background Canvas -->
+    <canvas id="scene-container"></canvas>
+
+    <!-- Result Content -->
+    <div class="min-h-screen flex items-center justify-center px-4" style="position: relative; z-index: 5;">
+        <div class="result-card p-10 rounded-2xl text-center max-w-2xl w-full transform transition-all hover:scale-105">
+            <h1 class="text-4xl font-bold mb-4 tracking-wider">Prediction Result</h1>
+            
+            <div class="mb-6">
+                <span class="text-6xl font-extrabold block mb-2" id="aqi-value">{{ aqi }}</span>
+                <span class="text-2xl uppercase tracking-widest font-semibold px-4 py-1 rounded-full 
+                    {% if category == 'good' %} bg-green-500/20 text-green-300 border border-green-500
+                    {% elif category == 'moderate' %} bg-yellow-500/20 text-yellow-300 border border-yellow-500
+                    {% elif category == 'poor' %} bg-orange-500/20 text-orange-300 border border-orange-500
+                    {% else %} bg-red-600/20 text-red-400 border border-red-600 {% endif %}">
+                    {{ category|replace('_', ' ')|upper }}
+                </span>
+            </div>
+
+            <p class="text-lg text-gray-200 mb-8 leading-relaxed">
+                {% if category == 'good' %}
+                    The air is clean and healthy. Enjoy the fresh breeze and greenery!
+                {% elif category == 'moderate' %}
+                    Air quality is acceptable, but there is a slight haze. Sensitive individuals should be careful.
+                {% elif category == 'poor' %}
+                    Pollution levels are rising. Traffic emissions and smoke are visible. Wear a mask if outdoors.
+                {% else %}
+                    <strong>Hazardous!</strong> Heavy smoke, industrial emissions, and dangerous particulate matter detected. Avoid outdoor activities.
+                {% endif %}
+            </p>
+
+            <a href="{{ url_for('predict') }}" class="inline-block px-8 py-3 bg-white/10 hover:bg-white/20 border border-white/30 rounded-full text-white font-semibold transition-all">
+                Predict Again
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('scene-container');
+        const ctx = canvas.getContext('2d');
+        const category = "{{ category }}";
+
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // --- Visual Configuration based on Category ---
+        const config = {
+            good: {
+                bgTop: '#4facfe', bgBottom: '#00f2fe',
+                particleColor: 'rgba(255, 255, 255, 0.8)',
+                type: 'leaves', count: 50, speed: 1
+            },
+            moderate: {
+                bgTop: '#f6d365', bgBottom: '#fda085',
+                particleColor: 'rgba(255, 255, 255, 0.4)',
+                type: 'dust', count: 80, speed: 0.5
+            },
+            poor: {
+                bgTop: '#636363', bgBottom: '#a2ab58',
+                particleColor: 'rgba(50, 50, 50, 0.5)',
+                type: 'smoke', count: 150, speed: 2
+            },
+            very_poor: {
+                bgTop: '#2b0505', bgBottom: '#434343',
+                particleColor: 'rgba(20, 20, 20, 0.8)',
+                type: 'heavy_smoke', count: 300, speed: 3
+            }
+        }[category];
+
+        // --- Particle System ---
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 5 + 1;
+                this.speedX = (Math.random() - 0.5) * config.speed;
+                this.speedY = (Math.random() - 0.5) * config.speed;
+                this.life = Math.random();
+                
+                if (config.type === 'leaves') {
+                    this.y = -10; // Start from top
+                    this.speedY = Math.random() * 2 + 1;
+                    this.speedX = Math.random() * 2 - 1;
+                    this.rotation = Math.random() * 360;
+                    this.rotationSpeed = (Math.random() - 0.5) * 2;
+                } else if (config.type === 'heavy_smoke') {
+                    this.y = height + 10; // Start from bottom (factories)
+                    this.speedY = -(Math.random() * 3 + 1);
+                    this.size = Math.random() * 20 + 10;
+                }
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (config.type === 'leaves') {
+                    this.rotation += this.rotationSpeed;
+                    if (this.y > height) this.reset();
+                } else if (config.type === 'heavy_smoke') {
+                    this.size += 0.1;
+                    this.life -= 0.005;
+                    if (this.y < -50 || this.life <= 0) this.reset();
+                } else {
+                    // Dust/Smoke wrapping
+                    if (this.x < 0) this.x = width;
+                    if (this.x > width) this.x = 0;
+                    if (this.y < 0) this.y = height;
+                    if (this.y > height) this.y = 0;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                
+                if (config.type === 'leaves') {
+                    ctx.rotate(this.rotation * Math.PI / 180);
+                    ctx.fillStyle = `rgba(144, 238, 144, ${this.life})`;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, this.size, this.size/2, 0, 0, Math.PI*2);
+                    ctx.fill();
+                } else if (config.type === 'heavy_smoke') {
+                    ctx.fillStyle = `rgba(30, 30, 30, ${this.life * 0.5})`;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Generic dust/smoke
+                    ctx.fillStyle = config.particleColor;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        // Initialize Particles
+        for (let i = 0; i < config.count; i++) {
+            particles.push(new Particle());
+        }
+
+        // --- Drawing Loop ---
+        function animate() {
+            // Draw Background Gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, config.bgTop);
+            gradient.addColorStop(1, config.bgBottom);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+
+            // Draw Environment Elements (Pseudo-3D)
+            if (category === 'good') {
+                drawTrees();
+            } else if (category === 'very_poor') {
+                drawFactories();
+            }
+
+            // Update and Draw Particles
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        function drawTrees() {
+            ctx.fillStyle = '#2d6a4f';
+            // Simple silhouette of trees at the bottom
+            for(let i=0; i<width; i+=100) {
+                ctx.beginPath();
+                ctx.moveTo(i, height);
+                ctx.lineTo(i + 30, height - 100);
+                ctx.lineTo(i + 60, height);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(i+30, height-100, 40, 0, Math.PI*2);
+                ctx.fill();
+            }
+        }
+
+        function drawFactories() {
+            ctx.fillStyle = '#1a1a1a';
+            // Silhouette of factories
+            for(let i=0; i<width; i+=150) {
+                ctx.fillRect(i, height - 150, 100, 150);
+                // Chimney
+                ctx.fillRect(i + 20, height - 200, 20, 50);
+            }
+        }
+
+        animate();
+    </script>
+</body>
+</html>

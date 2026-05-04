@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Health Impact - Air Pollution Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-player/1.4.3/lottie-player.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="logo" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; font-size: 1.5rem; font-weight: bold;">
+            <lottie-player src="https://assets2.lottiefiles.com/packages/lf20_u4yrau.json" background="transparent" speed="1" style="width: 40px; height: 40px;" loop autoplay></lottie-player>
+            Air Pollution Prediction
+        </a>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('predict') }}">Predict AQI</a></li>
+            <li><a href="{{ url_for('visualizations') }}">Visualizations</a></li>
+            <li><a href="{{ url_for('health') }}">Health Impact</a></li>
+            <li><a href="{{ url_for('about') }}">About</a></li>
+        </ul>
+    </nav>
+
+    <section id="health" class="section fade-in">
+        <h2>Health Impact Analysis</h2>
+        <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+            <lottie-player src="https://assets9.lottiefiles.com/packages/lf20_tutvdkg0.json" background="transparent" speed="1" style="width: 300px; height: 300px;" loop autoplay></lottie-player>
+
+        </div>
+        <p>This section maps AQI values to health implications for better user awareness.</p>
+
+        <div class="cards">
+            <div class="card green">
+                <h3>Good (0–50)</h3>
+                <p>Air quality is satisfactory, and air pollution poses little or no risk.</p>
+            </div>
+            <div class="card yellow">
+                <h3>Moderate (51–100)</h3>
+                <p>Air quality is acceptable. However, there may be a risk for some people.</p>
+            </div>
+            <div class="card orange">
+                <h3>Poor (101–200)</h3>
+                <p>Members of sensitive groups may experience health effects. The general public is less likely to be affected.</p>
+            </div>
+            <div class="card red">
+                <h3>Very Poor (201+)</h3>
+                <p>Health alert: The risk of health effects is increased for everyone.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Copyright © 2026 Air Pollution Prediction Project</p>
+    </footer>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

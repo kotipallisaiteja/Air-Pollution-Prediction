@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Quality Prediction</title>
+    <!-- Import Lottie Player -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-player/1.4.3/lottie-player.js"></script>
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --dark: #1b263b;
+            --light: #f8f9fa;
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%);
+            background-size: 300% 300%;
+            animation: gradientBG 20s ease infinite;
+            color: var(--dark); 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a { 
+            text-decoration: none; 
+            color: var(--dark); 
+            font-weight: 600; 
+            font-size: 1.05rem;
+            transition: color 0.3s; 
+            position: relative;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        .btn-predict {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white !important;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn-predict:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 15px 30px rgba(67, 97, 238, 0.4);
+        }
+        .btn-predict::after { display: none; }
+
+        /* Hero Section */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+        .hero-text { flex: 1; min-width: 350px; }
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+        .hero p { 
+            font-size: 1.3rem; 
+            color: #4a5568; 
+            margin-bottom: 2.5rem; 
+            line-height: 1.7; 
+            max-width: 600px;
+        }
+        .hero-visual { flex: 1; min-width: 300px; display: flex; justify-content: center; }
+        
+        /* Weather Card */
+        .container { max-width: 1200px; margin: 0 auto 6rem; padding: 0 5%; }
+        .container { max-width: 900px; margin: 0 auto 6rem; padding: 0 5%; }
+        .weather-card { 
+            background: var(--glass); 
+            backdrop-filter: blur(20px);
+            padding: 3rem; 
+            padding: 2rem; 
+            border-radius: 30px; 
+            box-shadow: var(--shadow); 
+            text-align: center; 
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        .weather-card:hover { transform: translateY(-5px); }
+        
+        .status { color: #666; margin: 1rem 0; font-size: 1.2rem; }
+        .error { color: #dc3545; }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 2rem; 
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); 
+            gap: 1.5rem; 
+            margin-top: 3rem; 
+        }
+        .metric-box { 
+            background: rgba(255, 255, 255, 0.6); 
+            padding: 2rem; 
+            padding: 1.5rem; 
+            border-radius: 20px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); 
+            transition: all 0.3s ease; 
+            border: 1px solid rgba(255,255,255,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .metric-box:hover { 
+            transform: translateY(-8px); 
+            background: white;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .metric-box h4 { 
+            margin: 0; 
+            color: #64748b; 
+            font-size: 0.9rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px; 
+            font-weight: 600;
+        }
+        .metric-value { font-size: 2.2rem; font-weight: 800; color: var(--dark); }
+        .metric-value { font-size: 1.8rem; font-weight: 800; color: var(--dark); }
+        .unit { font-size: 1rem; color: #94a3b8; font-weight: 500; margin-left: 5px; }
+        .metric-icon { font-size: 2rem; color: var(--primary); margin-bottom: 10px; }
+
+        .loading-anim { display: flex; flex-direction: column; align-items: center; }
+
+        .weather-bg-anim {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .hero { flex-direction: column-reverse; text-align: center; padding: 2rem 1rem; }
+            .hero-text { padding-right: 0; }
+            .navbar { flex-direction: column; gap: 1rem; }
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            color: #666;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="/" class="logo">
+            <lottie-player src="https://assets2.lottiefiles.com/packages/lf20_u4yrau.json" background="transparent" speed="1" style="width: 40px; height: 40px;" loop autoplay></lottie-player>
+            Air Pollution Prediction
+        </a>
+        <div class="nav-links">
+            <a href="/visualizations.html">Visualizations</a>
+            <a href="/health.html">Health Tips</a>
+            <a href="/about.html">About</a>
+            <a href="/predict.html" class="btn-predict">Predict AQI</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-text">
+            <h1>Breathe Smarter,<br>Live Healthier.</h1>
+            <p>Experience the future of environmental monitoring. Real-time air quality insights and AI-powered predictions at your fingertips.</p>
+            <a href="/predict.html" class="btn-predict" style="padding: 1rem 2.5rem; font-size: 1.2rem;">Start Prediction <i class="fas fa-arrow-right" style="margin-left: 10px;"></i></a>
+        </div>
+        <div class="hero-visual">
+            <!-- Lottie Animation: Eco/Wind Energy -->
+            <lottie-player src="https://assets10.lottiefiles.com/packages/lf20_z4cshyhf.json" background="transparent" speed="1" style="width: 100%; max-width: 500px;" loop autoplay></lottie-player>
+        </div>
+    </header>
+
+    <!-- Live Weather Section -->
+    <div class="container">
+        <div class="weather-card">
+            <lottie-player class="weather-bg-anim" src="https://assets10.lottiefiles.com/packages/lf20_t9gkkhz4.json" background="transparent" speed="1" loop autoplay preserveAspectRatio="xMidYMid slice"></lottie-player>
+            <lottie-player class="weather-bg-anim" src="https://assets2.lottiefiles.com/packages/lf20_jcikwtux.json" background="transparent" speed="1" loop autoplay preserveAspectRatio="xMidYMid slice"></lottie-player>
+            
+            <div style="position: relative; z-index: 1;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Live Environment Data</h2>
+            <p style="color: #666; margin-bottom: 30px; font-size: 1.1rem;">Real-time insights from your current location</p>
+            <h3 id="location-display" style="color: var(--primary); margin-bottom: 25px; display: none; font-size: 1.5rem;"></h3>
+            <div id="aqi-status-display" style="display: none; margin-bottom: 30px; padding: 12px 30px; border-radius: 50px; color: white; font-weight: 700; font-size: 1.2rem; box-shadow: 0 10px 20px rgba(0,0,0,0.15); display: inline-block;">
+                <i class="fas fa-wind" style="margin-right: 8px;"></i> Status: <span id="aqi-status-text">--</span> <span id="aqi-val-text" style="font-size: 0.9em; opacity: 0.9; margin-left: 5px;"></span>
+            </div>
+            
+            <div id="location-status" class="status loading-anim">
+                <lottie-player src="https://assets9.lottiefiles.com/packages/lf20_b88nh30c.json" background="transparent" speed="1" style="width: 150px; height: 150px;" loop autoplay></lottie-player>
+                <span>Locating you...</span>
+            </div>
+            
+            <div id="weather-content" style="display: none;">
+                <div class="grid">
+                    <div class="metric-box">
+                        <i class="fas fa-temperature-high metric-icon"></i>
+                        <h4>Temperature</h4>
+                        <div class="metric-value"><span id="temp">--</span> <span class="unit">°C</span></div>
+                    </div>
+                    <div class="metric-box">
+                        <i class="fas fa-wind metric-icon"></i>
+                        <h4>Wind Speed</h4>
+                        <div class="metric-value"><span id="wind">--</span> <span class="unit">km/h</span></div>
+                    </div>
+                    <div class="metric-box">
+                        <i class="fas fa-smog metric-icon"></i>
+                        <h4>PM 2.5</h4>
+                        <div class="metric-value"><span id="pm25">--</span> <span class="unit">μg/m³</span></div>
+                    </div>
+                    <div class="metric-box">
+                        <i class="fas fa-cloud metric-icon"></i>
+                        <h4>CO</h4>
+                        <div class="metric-value"><span id="co">--</span> <span class="unit">μg/m³</span></div>
+                    </div>
+                    <div class="metric-box">
+                        <i class="fas fa-gas-pump metric-icon"></i>
+                        <h4>NO₂</h4>
+                        <div class="metric-value"><span id="no2">--</span> <span class="unit">μg/m³</span></div>
+                    </div>
+                    <div class="metric-box">
+                        <i class="fas fa-sun metric-icon"></i>
+                        <h4>Ozone</h4>
+                        <div class="metric-value"><span id="ozone">--</span> <span class="unit">μg/m³</span></div>
+                    </div>
+                    <div class="metric-box">
+                        <i class="fas fa-dust metric-icon"></i>
+                        <h4>PM 10</h4>
+                        <div class="metric-value"><span id="pm10">--</span> <span class="unit">μg/m³</span></div>
+                    </div>
+                    <div class="metric-box">
+                        <i class="fas fa-industry metric-icon"></i>
+                        <h4>SO₂</h4>
+                        <div class="metric-value"><span id="so2">--</span> <span class="unit">μg/m³</span></div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Air Pollution Prediction. Powered by AI & OpenWeatherMap.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const statusEl = document.getElementById('location-status');
+            const contentEl = document.getElementById('weather-content');
+
+            if (!navigator.geolocation) {
+                statusEl.textContent = 'Geolocation is not supported by your browser.';
+                statusEl.classList.add('error');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                // Keep the loading animation visible, just update text if needed
+                // statusEl.textContent = 'Fetching weather data...'; 
+
+                try {
+                    const response = await fetch(`/get_weather?lat=${lat}&lon=${lon}`);
+                    const data = await response.json();
+
+                    if (data.error) throw new Error(data.error);
+
+                    statusEl.style.display = 'none';
+                    contentEl.style.display = 'block';
+
+                    document.getElementById('temp').textContent = data.weather.temperature;
+                    document.getElementById('wind').textContent = data.weather.windspeed;
+                    document.getElementById('pm25').textContent = data.air_quality.pm2_5;
+                    document.getElementById('co').textContent = data.air_quality.carbon_monoxide;
+                    document.getElementById('no2').textContent = data.air_quality.nitrogen_dioxide;
+                    document.getElementById('ozone').textContent = data.air_quality.ozone;
+                    document.getElementById('pm10').textContent = data.air_quality.pm10;
+                    document.getElementById('so2').textContent = data.air_quality.sulphur_dioxide;
+
+                    // Update AQI Status
+                    if (data.air_quality.status) {
+                        const statusDiv = document.getElementById('aqi-status-display');
+                        const statusText = document.getElementById('aqi-status-text');
+                        const valText = document.getElementById('aqi-val-text');
+
+                        statusText.textContent = data.air_quality.status;
+                        if (data.air_quality.us_aqi !== undefined) {
+                            valText.textContent = `(AQI: ${data.air_quality.us_aqi})`;
+                        }
+                        statusDiv.style.display = 'inline-block';
+
+                        // Color coding
+                        let bg = '#95a5a6'; // Default
+                        const s = data.air_quality.status;
+                        if (s === 'Good') bg = '#2ecc71';
+                        else if (s === 'Moderate') bg = '#f1c40f';
+                        else if (s === 'Unhealthy for Sensitive Groups') bg = '#e67e22';
+                        else if (s === 'Unhealthy') bg = '#e74c3c';
+                        else if (s === 'Very Unhealthy') bg = '#8e44ad';
+                        else if (s === 'Hazardous') bg = '#c0392b';
+                        statusDiv.style.background = bg;
+                    }
+
+                    if (data.location) {
+                        const locEl = document.getElementById('location-display');
+                        locEl.textContent = data.location;
+                        locEl.style.display = 'block';
+                    }
+
+                } catch (err) {
+                    console.error(err);
+                    statusEl.textContent = 'Failed to load weather data. ' + err.message;
+                    statusEl.classList.add('error');
+                }
+            }, (error) => {
+                console.error(error);
+                let msg = 'Unable to retrieve your location.';
+                if (error.code === error.PERMISSION_DENIED) {
+                    msg = 'Location access denied. Please enable location services to see live weather.';
+                }
+                statusEl.textContent = msg;
+                statusEl.classList.add('error');
+            });
+        });
+    </script>
+</body>
+</html>

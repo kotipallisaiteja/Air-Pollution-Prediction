@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>About - Air Pollution Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-player/1.4.3/lottie-player.js"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="logo" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; font-size: 1.5rem; font-weight: bold;">
+            <lottie-player src="https://assets2.lottiefiles.com/packages/lf20_u4yrau.json" background="transparent" speed="1" style="width: 40px; height: 40px;" loop autoplay></lottie-player>
+            Air Pollution Prediction
+        </a>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('predict') }}">Predict AQI</a></li>
+            <li><a href="{{ url_for('visualizations') }}">Visualizations</a></li>
+            <li><a href="{{ url_for('health') }}">Health Impact</a></li>
+            <li><a href="{{ url_for('about') }}">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- About Section -->
+    <section id="about" class="section fade-in">
+        <h2>About The Project</h2>
+        <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+            <lottie-player src="https://assets1.lottiefiles.com/packages/lf20_h4th9ofg.json" background="transparent" speed="1" style="width: 200px; height: 200px;" loop autoplay></lottie-player>
+        </div>
+        <div class="about-container">
+            <p class="about-desc">
+                Based on the research paper <strong>"Prediction of Air Pollution by using Machine Learning Algorithm"</strong> by Jayant Kumar Singh and Amit Kumar Goel (Galgotias University), this application addresses the critical issue of air quality in urban areas like Delhi.
+            </p>
+            <p class="about-desc">
+                Rapid population growth and economic upswing have led to environmental challenges. This system focuses on predicting the Air Quality Index (AQI) by analyzing major pollutants such as <strong>Nitrogen Oxide (NO), Carbon Monoxide (CO), Sulphur Dioxide (SO2), and Particulate Matter (PM)</strong>.
+            </p>
+
+            <h3>Our Mission</h3>
+            <p class="about-desc">
+                Our goal is to provide accurate air quality forecasts to help control and defend against pollution. By utilizing machine learning, we aim to democratize access to air quality data, allowing individuals to understand the impact of transportation, power consumption, and industrialization.
+            </p>
+
+            <h3>How It Works</h3>
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <h3>1. Data Collection</h3>
+                    <p>Historical data collected from the Delhi Government website (approx. 20,383 records).</p>
+                </div>
+                <div class="tech-item">
+                    <h3>2. Pre-processing</h3>
+                    <p>Data cleaning, outlier detection, and handling missing values using mean estimation.</p>
+                </div>
+                <div class="tech-item">
+                    <h3>3. Linear Regression</h3>
+                    <p>The core algorithm used to predict continuous AQI values based on input parameters.</p>
+                </div>
+                <div class="tech-item">
+                    <h3>4. Analysis</h3>
+                    <p>The model achieves an accuracy of approximately 96% in forecasting air quality.</p>
+                </div>
+            </div>
+
+            <h3>Methodology</h3>
+            <p class="about-desc">
+                The project utilizes <strong>Linear Regression</strong>, a supervised machine learning algorithm, to predict real-valued AQI data. The model was trained using Python and Jupyter Notebook, analyzing correlations between pollutants (SO2, NO2, PM2.5) and environmental factors. The system follows a sequence of data collection, exploratory analysis, and prediction to ensure high precision.
+            </p>
+
+            <h3>Tech Stack</h3>
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <h3>Frontend</h3>
+                    <p>HTML5, CSS3, JavaScript</p>
+                </div>
+                <div class="tech-item">
+                    <h3>Tools</h3>
+                    <p>Python, Jupyter Notebook</p>
+                </div>
+                <div class="tech-item">
+                    <h3>Visualization</h3>
+                    <p>Chart.js Library</p>
+                </div>
+                <div class="tech-item">
+                    <h3>Algorithm</h3>
+                    <p>Linear Regression</p>
+                </div>
+            </div>
+
+            <div class="future-scope">
+                <h3>Future Scope</h3>
+                <p>
+                    Future updates will include integration with real-time satellite data APIs, a mobile-responsive native app, and a community reporting feature for local pollution incidents.
+                </p>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <h3>Experience the Prediction Model</h3>
+                <a href="predict.html" class="button-wrapper" style="margin-top: 20px;">
+                    <span class="dot dot-1"></span>
+                    <span class="dot dot-2"></span>
+                    <span class="dot dot-3"></span>
+                    <span class="dot dot-4"></span>
+                    <span class="dot dot-5"></span>
+                    <span class="dot dot-6"></span>
+                    <span class="dot dot-7"></span>
+                    <span class="button firefly-btn">Start Prediction</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Copyright © 2026 Air Pollution Prediction Project</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Air Pollution Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <h2 class="logo">Air Pollution Prediction</h2>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('predict') }}">Predict AQI</a></li>
+            <li><a href="{{ url_for('visualizations') }}">Visualizations</a></li>
+            <li><a href="{{ url_for('health') }}">Health Impact</a></li>
+            <li><a href="{{ url_for('about') }}">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- HOME -->
+    <section id="home" class="section fade-in">
+        <div class="hero-content">
+            <h1>Predict Air Quality Index (AQI)</h1>
+            <p class="tagline">Monitor. Analyze. Breathe Safe.</p>
+            <p class="intro-text">
+                Linear Regression based Machine Learning for accurate air pollution forecasting in Delhi.
+            </p>
+            
+            <div class="home-actions">
+                <!-- Start Prediction Button -->
+                <a href="{{ url_for('predict') }}" class="button-wrapper">
+                    <span class="dot dot-1"></span>
+                    <span class="dot dot-2"></span>
+                    <span class="dot dot-3"></span>
+                    <span class="dot dot-4"></span>
+                    <span class="dot dot-5"></span>
+                    <span class="dot dot-6"></span>
+                    <span class="dot dot-7"></span>
+                    <span class="button firefly-btn">Start Prediction</span>
+                </a>
+
+                <!-- Learn More Button -->
+                <a href="{{ url_for('about') }}" class="button-wrapper">
+                    <span class="dot dot-1"></span>
+                    <span class="dot dot-2"></span>
+                    <span class="dot dot-3"></span>
+                    <span class="dot dot-4"></span>
+                    <span class="dot dot-5"></span>
+                    <span class="dot dot-6"></span>
+                    <span class="dot dot-7"></span>
+                    <span class="button firefly-btn secondary-firefly">Learn More</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div id="circle" class="circle"></div>
+
+    <footer>
+        <p>Copyright © 2026 Air Pollution Prediction Project</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

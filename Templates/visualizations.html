@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Visualizations - Air Pollution Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-player/1.4.3/lottie-player.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="logo" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; font-size: 1.5rem; font-weight: bold;">
+            <lottie-player src="https://assets2.lottiefiles.com/packages/lf20_u4yrau.json" background="transparent" speed="1" style="width: 40px; height: 40px;" loop autoplay></lottie-player>
+            Air Pollution Prediction
+        </a>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('predict') }}">Predict AQI</a></li>
+            <li><a href="{{ url_for('visualizations') }}">Visualizations</a></li>
+            <li><a href="{{ url_for('health') }}">Health Impact</a></li>
+            <li><a href="{{ url_for('about') }}">About</a></li>
+        </ul>
+    </nav>
+
+    <section id="visualizations" class="section fade-in">
+        <h1>Analytics Dashboard</h1>
+        <p style="margin-bottom: 30px; color: #555;">Analyze your prediction history and global air quality trends.</p>
+        
+        <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+            <lottie-player src="https://assets2.lottiefiles.com/packages/lf20_49rdyysj.json" background="transparent" speed="1" style="width: 150px; height: 150px;" loop autoplay></lottie-player>
+        </div>
+        
+        <!-- User History Section -->
+        <div class="chart-card" style="width: 90%; max-width: 1000px; margin: 0 auto 40px auto;">
+            <h3 style="color: #2E86C1; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 10px; margin-bottom: 20px;">
+                Your Prediction History
+            </h3>
+            <canvas id="historyChart" style="max-height: 300px;"></canvas>
+        </div>
+
+        <!-- Global Data Section -->
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h3>Global Dataset Analysis</h3>
+            <form method="GET" action="{{ url_for('visualizations') }}">
+                <select name="country" onchange="this.form.submit()" style="padding: 10px; border-radius: 5px;">
+                    <option value="All">All Countries</option>
+                    {% for country in all_countries %}
+                    <option value="{{ country }}" {% if country == selected_country %}selected{% endif %}>{{ country }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>AQI Category Distribution</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>{{ bar_label }}</h3>
+                <canvas id="countryChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Global Pollutant Averages</h3>
+                <canvas id="pollutantAvgChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Copyright © 2026 Air Pollution Prediction Project</p>
+    </footer>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <script>
+        // Data passed from Flask
+        const catData = {{ cat_counts | default({}) | tojson }};
+        const barData = {{ bar_chart_data | default({}) | tojson }};
+        const pollutantData = {{ pollutants | default({}) | tojson }};
+        const historyData = {{ history | default([]) | tojson }};
+
+        // 0. History Chart (Line)
+        const historyCtx = document.getElementById('historyChart').getContext('2d');
+        
+        // Prepare data for history
+        const historyLabels = historyData.map(item => `${item.city} (${item.time})`);
+        const historyAQI = historyData.map(item => item.aqi);
+
+        new Chart(historyCtx, {
+            type: 'line',
+            data: {
+                labels: historyLabels.length ? historyLabels : ['Start'],
+                datasets: [{
+                    label: 'Your Predicted AQI',
+                    data: historyAQI.length ? historyAQI : [0],
+                    borderColor: '#2E86C1',
+                    backgroundColor: 'rgba(46, 134, 193, 0.2)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#2E86C1',
+                    pointRadius: 5,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: true } },
+                scales: { y: { beginAtZero: true, title: { display: true, text: 'AQI Value' } } }
+            }
+        });
+
+        // 1. Category Chart (Doughnut)
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(catData),
+                datasets: [{
+                    data: Object.values(catData),
+                    backgroundColor: ['#00e676', '#ffea00', '#ff9100', '#ff1744', '#d500f9', '#3d5afe'],
+                    borderColor: 'rgba(0,0,0,0.5)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                plugins: { legend: { labels: { color: 'black' } } }
+            }
+        });
+
+        // 2. Country Chart (Bar)
+        new Chart(document.getElementById('countryChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(barData),
+                datasets: [{
+                    label: 'Average AQI',
+                    data: Object.values(barData),
+                    backgroundColor: '#00c6ff',
+                    borderColor: 'white',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    x: { ticks: { color: 'black' }, grid: { color: 'rgba(0,0,0,0.1)' } },
+                    y: { ticks: { color: 'black' }, grid: { color: 'rgba(0,0,0,0.1)' } }
+                },
+                plugins: { legend: { labels: { color: 'black' } } }
+            }
+        });
+
+        // 3. Pollutant Chart (Polar Area)
+        new Chart(document.getElementById('pollutantAvgChart'), {
+            type: 'polarArea',
+            data: {
+                labels: Object.keys(pollutantData),
+                datasets: [{
+                    data: Object.values(pollutantData),
+                    backgroundColor: ['rgba(255, 99, 132, 0.7)', 'rgba(54, 162, 235, 0.7)', 'rgba(255, 206, 86, 0.7)', 'rgba(75, 192, 192, 0.7)'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                plugins: { legend: { labels: { color: 'black' } } },
+                scales: { r: { grid: { color: 'rgba(0,0,0,0.2)' }, ticks: { display: false } } }
+            }
+        });
+    </script>
+</body>
+</html>
